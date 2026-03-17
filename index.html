@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Important Question</title>
+<title>For You ❤️</title>
 
 <style>
 
@@ -21,16 +21,35 @@ overflow:hidden;
 text-align:center;
 }
 
-.container{
-width:100%;
-max-width:350px;
+/* Floating hearts background */
+.heart{
+position:fixed;
+font-size:20px;
+animation:floatUp linear infinite;
+opacity:0.7;
 }
 
+@keyframes floatUp{
+from{
+transform:translateY(100vh);
+}
+to{
+transform:translateY(-10vh);
+}
+}
+
+/* Envelope */
 .envelope{
-font-size:90px;
+font-size:100px;
 cursor:pointer;
+transition:transform 0.4s;
 }
 
+.envelope.open{
+transform:scale(1.3) rotate(10deg);
+}
+
+/* Question */
 #question{
 display:none;
 margin-top:30px;
@@ -40,9 +59,14 @@ button{
 padding:15px 25px;
 font-size:18px;
 border:none;
-border-radius:8px;
-margin:15px;
+border-radius:10px;
+margin:10px;
 cursor:pointer;
+transition:transform 0.2s;
+}
+
+button:active{
+transform:scale(1.1);
 }
 
 #yes{
@@ -55,18 +79,42 @@ background:#999;
 position:absolute;
 }
 
+/* Confetti */
 .confetti{
 position:fixed;
-width:10px;
-height:10px;
-top:-10px;
+top:-20px;
+font-size:20px;
 animation:fall linear forwards;
 }
 
 @keyframes fall{
-to{
-transform:translateY(110vh) rotate(720deg);
+0%{transform:translateY(-20px) rotate(0deg);}
+100%{transform:translateY(110vh) rotate(720deg);}
 }
+
+/* Rose petals */
+.petal{
+position:fixed;
+top:-20px;
+font-size:18px;
+animation:petalFall linear forwards;
+}
+
+@keyframes petalFall{
+0%{transform:translateY(-20px) rotate(0deg);}
+100%{transform:translateY(110vh) rotate(360deg);}
+}
+
+/* Ring animation */
+#ring{
+display:none;
+font-size:60px;
+animation:pop 0.8s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(0);}
+100%{transform:scale(1.3);}
 }
 
 </style>
@@ -75,72 +123,108 @@ transform:translateY(110vh) rotate(720deg);
 
 <body>
 
-<div class="container">
+<div>
 
-<div id="envelope" class="envelope">✉️</div>
+<div id="envelope" class="envelope">💌</div>
 
 <div id="question">
-
 <h2>Will You Marry Me? 💍</h2>
 
 <button id="yes">Yes ❤️</button>
 <button id="no">No</button>
 
+<div id="ring">💍</div>
+
 </div>
 
 </div>
+
+<!-- Music -->
+<audio id="music" loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
 
 <script>
 
-const envelope=document.getElementById("envelope")
-const question=document.getElementById("question")
-const noBtn=document.getElementById("no")
-const yesBtn=document.getElementById("yes")
+const envelope = document.getElementById("envelope");
+const question = document.getElementById("question");
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const music = document.getElementById("music");
+const ring = document.getElementById("ring");
 
-// open envelope
+/* Open envelope */
 envelope.addEventListener("click",()=>{
-envelope.style.display="none"
-question.style.display="block"
-})
+    envelope.classList.add("open");
 
-// move NO button
+    setTimeout(()=>{
+        envelope.style.display="none";
+        question.style.display="block";
+        music.play().catch(()=>{});
+        startHearts();
+    },500);
+});
+
+/* Move NO button */
 function moveButton(){
-
-const x=Math.random()*(window.innerWidth-100)
-const y=Math.random()*(window.innerHeight-100)
-
-noBtn.style.left=x+"px"
-noBtn.style.top=y+"px"
-
+    const x=Math.random()*(window.innerWidth-100);
+    const y=Math.random()*(window.innerHeight-100);
+    noBtn.style.left=x+"px";
+    noBtn.style.top=y+"px";
 }
 
-// desktop
-noBtn.addEventListener("mouseover",moveButton)
+noBtn.addEventListener("mouseover",moveButton);
 
-// mobile
-noBtn.addEventListener("touchstart",function(e){
-e.preventDefault()
-moveButton()
-})
+noBtn.addEventListener("touchstart",(e)=>{
+    e.preventDefault();
+    moveButton();
+});
 
-// confetti
+/* YES click */
 yesBtn.addEventListener("click",()=>{
 
-for(let i=0;i<200;i++){
+    ring.style.display="block";
 
-const c=document.createElement("div")
+    // Confetti burst
+    const shapes = ["💖","💗","💓","💞","✨"];
 
-c.className="confetti"
+    for(let i=0;i<300;i++){
+        const c=document.createElement("div");
+        c.className="confetti";
+        c.innerHTML=shapes[Math.floor(Math.random()*shapes.length)];
+        c.style.left=Math.random()*100+"vw";
+        c.style.fontSize=(Math.random()*20+10)+"px";
+        c.style.animationDuration=(Math.random()*3+2)+"s";
+        document.body.appendChild(c);
+    }
 
-c.style.left=Math.random()*100+"vw"
-c.style.background="hsl("+Math.random()*360+",100%,50%)"
-c.style.animationDuration=(Math.random()*3+2)+"s"
+    // Rose petals
+    for(let i=0;i<100;i++){
+        const p=document.createElement("div");
+        p.className="petal";
+        p.innerHTML="🌹";
+        p.style.left=Math.random()*100+"vw";
+        p.style.fontSize=(Math.random()*15+10)+"px";
+        p.style.animationDuration=(Math.random()*4+3)+"s";
+        document.body.appendChild(p);
+    }
 
-document.body.appendChild(c)
+});
+
+/* Floating hearts */
+function startHearts(){
+
+    setInterval(()=>{
+        const h=document.createElement("div");
+        h.className="heart";
+        h.innerHTML="❤️";
+        h.style.left=Math.random()*100+"vw";
+        h.style.fontSize=(Math.random()*20+10)+"px";
+        h.style.animationDuration=(Math.random()*5+5)+"s";
+        document.body.appendChild(h);
+    },500);
 
 }
-
-})
 
 </script>
 
